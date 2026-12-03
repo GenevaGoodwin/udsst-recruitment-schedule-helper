@@ -68,7 +68,7 @@ def activity_checker (state: State) -> list[Availability]:
     for activity in state.activities:
         current_team_availability = []
         for team_member in state.team:
-            current_team_availability.append(single_activity_availability_checker(activity, team_member) + ",")
+            current_team_availability.append(single_activity_availability_checker(activity, team_member) + "\n")
         state.team_availability.append(Availability(activity.name, current_team_availability))
     return state.team_availability
 
@@ -79,7 +79,7 @@ def parse_team_availabilities (team_availabilities: list[Availability]) -> str:
     if not team_availabilities:
         return "Uh-oh: Please make sure you've entered at least one Team Member and at least one Activity to view group availability."
     for availability in team_availabilities:
-        availability_str = availability.activity_name + ":" 
+        availability_str = availability.activity_name + ": " 
         for team_member_availability in availability.team_availability:
             availability_str = availability_str + team_member_availability
         total_availability_str = total_availability_str + availability_str.rstrip(",") + "\n"
