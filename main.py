@@ -30,16 +30,32 @@ class State:
     team_availability: list[Availability]
     
 def time_checker (time: str) -> bool:
+    
+    """Checks whther the entered time is in the correct format."""
+    
     if time[0] == "8" or time[0] == "9":
         if len(time) == 4:
             if time[1:2] == ":" and time[2:4].isdigit():
                 return True
+            else:
+                return False
     if len(time) == 5:
         if time[0:2].isdigit() and time[2:3] == ":" and time[3:5].isdigit():
             return True
+        else:
+            return False
     else:
         return False
+
+assert_equal(time_checker("isanf"), False)
+assert_equal(time_checker("8:00"), True)
+assert_equal(time_checker("13:00"), True)
+
+
 def single_activity_availability_checker (activity: Activity, team_member:TeamMember) -> str:
+    
+    """Checks whther one team_member is available for one activity."""
+    
     available = True
     if not team_member.courses:
         return team_member.name 
@@ -58,7 +74,13 @@ def single_activity_availability_checker (activity: Activity, team_member:TeamMe
             return "Probably has to miss entire activity, but talk to " + team_member.name
     return team_member.name + " is available!"
             
+assert_equal(single_activity_availability_checker(Activity("Scavenger Hunt", Time("12:00", "14:00")), TeamMember("Geneva", [Course("CICS108", Time("13:00", "13:55"))])), "Geneva must leave early.")
+
+          
 def activity_checker (state: State) -> list[Availability]:
+    
+    """Updates team_availability in State."""
+    
     current_team_availability = []
     state.team_availability = []
     if not state.team:
@@ -72,8 +94,18 @@ def activity_checker (state: State) -> list[Availability]:
         state.team_availability.append(Availability(activity.name, current_team_availability))
     return state.team_availability
 
+assert_equal(activity_checker(State([TeamMember("Geneva", [Course("CISC 108", Time("15:00", "15:55"))]),
+                                           TeamMember("Abby", [Course("INTR 101", Time("00:00", "00:00")), Course("HONR", Time("00:00", "00:00"))]),
+                                           TeamMember("Ava", [Course("BLAH", Time("00:00", "00:00"))])],
+                                          [Activity("Scavenger Hunt", Time("14:55", "16:00"))], "", [])), [Availability("Scavenger Hunt", ["Geneva must leave early.\n", "Abby is available!\n", "Ava is available!\n"])])
+
+assert_equal(activity_checker(State([],[Activity("Scavenger Hunt", Time("14:55", "16:00"))], "", [])), []) 
+assert_equal(activity_checker(State([TeamMember("Geneva", [Course("CISC 108", Time("15:00", "15:55"))])], [], "", [])), []) 
 
 def parse_team_availabilities (team_availabilities: list[Availability]) -> str:
+    
+    """Takes in a list of Availability and turns it into one string to be displayed on the veiw availability page"""
+    
     total_availability_str = ""
     availability_str = ""
     if not team_availabilities:
@@ -84,8 +116,13 @@ def parse_team_availabilities (team_availabilities: list[Availability]) -> str:
             availability_str = availability_str + team_member_availability
         total_availability_str = total_availability_str + availability_str.rstrip(",") + "\n"
     return total_availability_str
+assert_equal(parse_team_availabilities([]), "Uh-oh: Please make sure you've entered at least one Team Member and at least one Activity to view group availability.")
+assert_equal(parse_team_availabilities([Availability("Scavenger Hunt", ["Geneva must leave early.\n", "Abby is available!\n", "Ava is available!\n"])]), "Scavenger Hunt: Geneva must leave early.\nAbby is available!\nAva is available!\n")
 
 def string_of_team_members (state:State) -> str:
+    
+    """Takes in State and turns state.team into a singular formatted str."""
+    
     team_members = ""
     for member in state.team:
         team_members = team_members + member.name + ": "
@@ -95,7 +132,7 @@ def string_of_team_members (state:State) -> str:
 assert_equal(string_of_team_members(State([TeamMember("Geneva", [Course("CISC 108", Time("3:00", "3:55"))]),
                                            TeamMember("Abby", [Course("INTR 101", Time("000", "000")), Course("HONR", Time("000", "000"))]),
                                            TeamMember("Ava", [Course("BLAH", Time("000", "000"))])],
-                                          [], "", [])), "Geneva: CISC 108 Abby: INTR 101 HONR Ava: BLAH ")
+                                          [], "", [])), "Geneva: CISC 108:3:00,3:55\nAbby: INTR 101:000,000\nHONR:000,000\nAva: BLAH:000,000\n")
 
 
 @route
@@ -108,6 +145,7 @@ def add_member (state: State) -> Page:
 def submit_member (state: State, member_name:str) -> Page:
     state.active_member = TeamMember(member_name, [])
     return submitted_name(state)
+
 @route
 def submitted_name (state:State) -> Page:
     return Page(state, [bold("Name Submitted!\n"), Button("Now Add Class", "add_course")])
@@ -152,6 +190,7 @@ def submit_course (state:State, class_name: str, class_start: str, class_end: st
         return add_course(state)
     else:
         return class_time_user_error(state)
+
 
 @route
 def view_group_availability (state: State) ->Page:
